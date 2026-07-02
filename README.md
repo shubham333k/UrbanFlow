@@ -118,7 +118,8 @@ UrbanFlow is built using a robust and modern tech stack, leveraging leading libr
 
 
 ## 🏗️ Architecture Diagram
-(No architecture diagram found. Consider adding one.)
+<img width="624" height="1456" alt="urbanflow Architecture" src="https://github.com/user-attachments/assets/8d630554-2b9c-48e3-953b-644075990021" />
+
 
 ## 🐳 Dockerization
 (No Dockerization found. Consider adding Docker support.)

@@ -101,6 +101,22 @@ UrbanFlow is built using a robust and modern tech stack, leveraging leading libr
 | **Web User Interface** | Streamlit | For creating an interactive and user-friendly web application. |
 | **Visualization** | Matplotlib, Plotly | For generating charts and visualizing data within the Streamlit app. |
 
+
+## 📂 Project Structure
+
+[#-project-structure](#-project-structure)
+
+| File / Folder | Description |
+| -------------- | ------------ |
+| `app.py` | Main Streamlit dashboard — handles video upload, live preview, adaptive signal display, and violation analytics UI. |
+| `processor.py` | Core `VideoProcessor` class — runs vehicle detection, tracking, lane detection, and violation logging on each frame. |
+| `train.py` | Script for training/fine-tuning custom YOLO models on traffic data. |
+| `config.py` | Central configuration — vehicle detection settings, density thresholds, UI settings, and signal-timing logic. |
+| `utils/` | Helper/utility modules used across the project. |
+| `requirements.txt` | Python dependencies required to run the project. |
+| `app_backup.py` | Earlier backup version of the main app (kept for reference). |
+
+
 ## 🏗️ Architecture Diagram
 (No architecture diagram found. Consider adding one.)
 
@@ -135,6 +151,35 @@ pyyaml>=6.0                    # YAML configuration parsing
 # imageio-ffmpeg>=0.4.9
 
 ```
+## 🖥️ Installation & How to Run
+
+[#-installation--how-to-run](#-installation--how-to-run)
+
+Follow these steps to run UrbanFlow locally:
+
+1. **Clone the repository**
+```bash
+   git clone https://github.com/shubham333k/UrbanFlow.git
+   cd UrbanFlow
+```
+
+2. **(Optional but recommended) Create a virtual environment**
+```bash
+   python -m venv venv
+   source venv/bin/activate   # On Windows: venv\Scripts\activate
+```
+
+3. **Install dependencies**
+```bash
+   pip install -r requirements.txt
+```
+
+4. **Run the Streamlit app**
+```bash
+   streamlit run app.py
+```
+
+5. **Open in browser** — Streamlit will auto-launch at `http://localhost:8501`. Upload a traffic video from the sidebar and click **"▶ INITIATE ANALYSIS"** to start processing.
 
 ## 🌐 API Endpoints
 | Method | Endpoint | Description |

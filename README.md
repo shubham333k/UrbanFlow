@@ -191,7 +191,9 @@ Follow these steps to run UrbanFlow locally:
 [Deployment Link](#)
 
 ## 📸 Screenshots
-(No screenshots found. Add relevant screenshots here.)
+<img width="770" height="603" alt="Urbanflow Dashboard Screenshot2" src="https://github.com/user-attachments/assets/2c0c1af4-9e59-49a6-93a9-a0137e27097c" />
+<img width="1365" height="651" alt="Urbanflow Dashboard Screenshot" src="https://github.com/user-attachments/assets/0aa43cc9-c986-47db-83e8-7f8fb8a98a10" />
+
 
 ## 📚 Documentation
 (No specific documentation files found. Add links to detailed documentation here.)

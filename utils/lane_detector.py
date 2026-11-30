@@ -181,6 +181,11 @@ class LaneDetector:
             maxLineGap=self.hough_max_line_gap
         )
         
+        # OpenCV 4.x returns shape (N, 1, 4); OpenCV 5.x returns (N, 4).
+        # Normalize so downstream code works with both.
+        if lines is not None:
+            lines = np.asarray(lines).reshape(-1, 1, 4)
+        
         # Step 6: Process and average lane lines
         lane_overlay = np.zeros_like(frame)
         line_coords = []

@@ -14,6 +14,7 @@ matplotlib>=3.7.0              # Plotting and visualization
 
 # Web Application Framework
 streamlit>=1.28.0              # Web UI for the application
+plotly>=5.18.0                 # Charts in the Streamlit dashboard
 
 # Additional Utilities
 Pillow>=10.0.0                 # Image processing utilities

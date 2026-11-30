@@ -1,234 +1,127 @@
 # UrbanFlow
 
-## ✨ Project Overview
-![Python](https://img.shields.io/badge/Python-3.10%2B-blue?style=for-the-badge&logo=python&logoColor=white)![YOLO](https://img.shields.io/badge/YOLO-v8%2Fv11-green?style=for-the-badge&logo=yolo&logoColor=white)![Streamlit](https://img.shields.io/badge/Streamlit-App-red?style=for-the-badge&logo=streamlit&logoColor=white)![OpenCV](https://img.shields.io/badge/OpenCV-Computer%20Vision-orange?style=for-the-badge&logo=opencv&logoColor=white)![License](https://img.shields.io/github/license/shubham333k/UrbanFlow?style=for-the-badge)
+![Python](https://img.shields.io/badge/Python-3.10%2B-blue?style=for-the-badge&logo=python&logoColor=white)
+![YOLO](https://img.shields.io/badge/YOLO-11%20Nano-green?style=for-the-badge)
+![Streamlit](https://img.shields.io/badge/Streamlit-App-red?style=for-the-badge&logo=streamlit&logoColor=white)
+![OpenCV](https://img.shields.io/badge/OpenCV-Computer%20Vision-orange?style=for-the-badge&logo=opencv&logoColor=white)
+![License](https://img.shields.io/github/license/shubham333k/UrbanFlow?style=for-the-badge)
 
-UrbanFlow is a cutting-edge, AI-driven computer vision system designed for intelligent traffic monitoring and adaptive signal control. Developed as a **BTech Major Project**, it offers a comprehensive, standalone pipeline for real-time analysis of traffic flow, detection of violations, and dynamic adjustment of traffic signals. Optimized for CPU usage, UrbanFlow makes advanced AI traffic management accessible for academic research and practical deployment in smart city initiatives.
+## Project Overview
 
-## 🚀 Key Features
-UrbanFlow integrates multiple advanced computer vision and AI techniques to provide a holistic traffic management solution:
+UrbanFlow is a CPU-friendly computer vision system for traffic video analysis. It detects and counts vehicles, estimates traffic density, drives a rule-based adaptive signal timer, and flags lane violations, rash driving and (simulated) number-plate visibility issues. Everything is available through a Streamlit dashboard. Built as a B.Tech Major Project.
 
-### 1. **Advanced Vehicle Detection & Classification**
+## Key Features
 
-- Utilizes **YOLOv8/YOLOv11 Nano** models for high-speed and accurate detection of various vehicle types.
+1. **Vehicle detection and classification:** YOLO11 Nano (Ultralytics, COCO-pretrained) detects cars, buses, trucks and motorcycles with bounding boxes and confidence scores. Custom-trained YOLO weights can be supplied through the config (`train.py` is included for fine-tuning).
+2. **Vehicle counting:** per-frame total and class-wise counts, overlaid on the output video.
+3. **Traffic density estimation:** vehicle counts are mapped to LOW / MEDIUM / HIGH density levels.
+4. **Adaptive signal timing:** a rule-based controller sets the green-light duration from the density level, with a countdown timer on the video and signal changes logged to the console.
+5. **Lane detection:** white-lane filtering, ROI masking, Canny edge detection and Hough transform.
+6. **Lane violation detection:** vehicles crossing the virtual lane boundaries are flagged on the video and logged.
+7. **Rash driving detection:** a custom centroid tracker estimates speed in pixels per frame; vehicles above a configurable threshold (default 15 px/frame) are flagged.
+8. **Number-plate visibility check (simulated):** the lower 30% of each vehicle box is analysed for brightness/visibility as a stand-in for the plate region. This is not ANPR or OCR.
+9. **Violation logging:** violations are exported to CSV (timestamp, frame number, vehicle ID, class, confidence, bounding box, details) with summary statistics.
+10. **Annotated output video:** boxes, labels, counts, density level, signal countdown and violation markers (`urbanflow_output.mp4`).
 
-- Detects and classifies **Cars, Buses, Trucks, and Motorcycles** with bounding boxes and confidence scores.
-
-- Supports custom-trained YOLO models for specialized detection needs.
-
-### 2. **Real-time Vehicle Counting**
-
-- Provides accurate, real-time counts of vehicles per frame.
-
-- Offers class-wise breakdown, allowing for granular insights into traffic composition.
-
-- Overlays counts directly onto the processed video feed for immediate visualization.
-
-### 3. **Dynamic Traffic Density Estimation**
-
-- Categorizes traffic into **LOW, MEDIUM, and HIGH** density levels based on real-time vehicle counts.
-
-- This estimation forms the backbone of the adaptive signal control system.
-
-| Density Level | Vehicle Count Threshold | Signal Duration (Green Light) |
+| Density Level | Vehicle Count | Green Light Duration |
 | --- | --- | --- |
 | **LOW** | < 5 vehicles | 15 seconds |
 | **MEDIUM** | 5 - 25 vehicles | 30 seconds |
 | **HIGH** | > 25 vehicles | 45 seconds |
 
-### 4. **Adaptive Traffic Signal Control**
+## Benchmarks
 
-- Implements a rule-based system that dynamically adjusts traffic light timings based on detected traffic density.
+Measured with `urbanflow_benchmark.py` (no GPU).
 
-- Features a real-time countdown timer displayed on the video output.
+| Metric | Result |
+| --- | --- |
+| Model | `yolo11n.pt` (COCO-pretrained) |
+| Machine | 4-core Intel CPU, Python 3.14 |
+| Test video | 768x432 @ 12 fps, 113 frames (short clip, sparse traffic) |
+| Processing speed (median per frame) | 13.6 FPS (74 ms: YOLO 67 ms, lane detection 4 ms, tracking 0.1 ms) |
+| End-to-end speed (incl. video writing and CSV) | 8.4 FPS |
+| Memory (RSS) | 0.45 GB |
 
-- Logs signal state changes to the console, providing transparency and auditability.
+At this resolution the pipeline keeps up with sources of roughly 13 FPS or lower. For higher frame-rate videos, use the **Frame Skip** slider in the dashboard (default: process every 2nd frame).
 
-### 5. **Robust Lane Detection**
+Run it yourself: `python urbanflow_benchmark.py --video path/to/traffic.mp4`
 
-- Employs **OpenCV's Canny Edge Detection** and **Hough Transform** to accurately identify and draw lane lines.
+## Limitations
 
-- Utilizes a **Region of Interest (ROI) masking** to focus detection on relevant road areas, improving accuracy and performance.
+- The model is COCO-pretrained. No mAP or accuracy evaluation has been done on traffic datasets.
+- Lane, rash-driving and plate checks are rule-based heuristics without ground-truth evaluation. The rash-driving threshold is in pixels per frame, so it depends on video resolution and frame rate and may need tuning per camera.
+- The centroid tracker can reassign vehicle IDs when vehicles are occluded or briefly lost, so per-vehicle violation counts are approximate.
+- Lane detection assumes a fixed camera and visible white lane markings.
+- The benchmark clip was sparse (density stayed LOW), so the MEDIUM/HIGH signal timings were not exercised in that run.
 
-### 6. **Automated Lane Violation Detection**
+## Tech Stack
 
-- Establishes virtual lane boundaries to monitor vehicle movement.
+| Component | Technology |
+| --- | --- |
+| Language | Python 3.10+ |
+| Object detection | Ultralytics YOLO11 (PyTorch) |
+| Computer vision | OpenCV (4.x and 5.x supported) |
+| Object tracking | Custom centroid tracker |
+| Data processing | Pandas, NumPy |
+| Web UI | Streamlit |
+| Charts | Plotly |
 
-- Detects and flags real-time lane violations with a prominent red bounding box and"Lane Violation" overlay.
-
-- Automatically logs all violations to a CSV file for further analysis.
-
-### 7. **Intelligent Rash Driving Detection**
-
-- Utilizes **centroid-based tracking** to monitor vehicle movement across frames.
-
-- Calculates vehicle speed based on pixel movement and flags vehicles exceeding a configurable speed threshold (default: 15 pixels/frame).
-
-- Displays a warning marker for rash driving incidents.
-
-### 8. **Simulated Number Plate Visibility Check**
-
-- Extracts the lower 30% of vehicle bounding boxes to simulate number plate regions.
-
-- Analyzes brightness and visibility, issuing a "Plate Not Visible" warning for unclear plates.
-
-### 9. **Comprehensive Violation Logging System**
-
-- Records all detected violations, including Lane Violations, Rash Driving, and Plate Visibility Issues.
-
-- Exports logs to a **CSV file** with detailed information such as timestamp, frame number, vehicle ID, class, confidence, bounding box, and specific violation parameters.
-
-- Generates summary statistics for quick overview and reporting.
-
-### 10. **Rich Output Video Generation**
-
-- Produces a fully processed video (`urbanflow_output.mp4`) with all overlays, including:
-  - Bounding boxes, class labels, and confidence scores.
-  - Real-time vehicle counts and traffic density levels.
-  - Adaptive signal countdown timer.
-  - Violation markers for lane infractions, rash driving, and plate visibility.
-
-## 🛠️ Tech Stack
-UrbanFlow is built using a robust and modern tech stack, leveraging leading libraries for computer vision, deep learning, and web development:
-
-| Component | Technology | Description |
-| --- | --- | --- |
-| **Programming Language** | Python 3.10+ | The core language for all modules. |
-| **Deep Learning Framework** | Ultralytics YOLOv8/YOLOv11 | State-of-the-art models for object detection and classification. |
-| **Computer Vision** | OpenCV | Essential library for image processing, lane detection, and video handling. |
-| **Object Tracking** | Custom Centroid Tracker (Python) | Developed in-house for efficient vehicle tracking and speed estimation. |
-| **Data Processing** | Pandas, NumPy | For efficient data manipulation, analysis, and CSV logging. |
-| **Web User Interface** | Streamlit | For creating an interactive and user-friendly web application. |
-| **Visualization** | Matplotlib, Plotly | For generating charts and visualizing data within the Streamlit app. |
-
-
-## 📂 Project Structure
-
-[#-project-structure](#-project-structure)
+## Project Structure
 
 | File / Folder | Description |
-| -------------- | ------------ |
-| `app.py` | Main Streamlit dashboard — handles video upload, live preview, adaptive signal display, and violation analytics UI. |
-| `processor.py` | Core `VideoProcessor` class — runs vehicle detection, tracking, lane detection, and violation logging on each frame. |
-| `train.py` | Script for training/fine-tuning custom YOLO models on traffic data. |
-| `config.py` | Central configuration — vehicle detection settings, density thresholds, UI settings, and signal-timing logic. |
-| `utils/` | Helper/utility modules used across the project. |
-| `requirements.txt` | Python dependencies required to run the project. |
-| `app_backup.py` | Earlier backup version of the main app (kept for reference). |
+| --- | --- |
+| `app.py` | Streamlit dashboard: video upload, live preview, signal display and violation analytics. |
+| `processor.py` | `VideoProcessor`: runs detection, tracking, lane detection and violation logging per frame. |
+| `config.py` | Central configuration: detection settings, density thresholds, UI settings and signal timing. |
+| `utils/` | `vehicle_detector.py`, `lane_detector.py`, `tracker.py` (centroid tracker), `violation_logger.py`. |
+| `train.py` | Script for fine-tuning custom YOLO models. |
+| `urbanflow_benchmark.py` | Benchmark script: FPS, per-stage latency, density and violation statistics. |
+| `requirements.txt` | Python dependencies. |
+| `app_backup.py` | Earlier version of the app, kept for reference. |
 
+## Architecture
 
-## 🏗️ Architecture Diagram
 <img width="624" height="1456" alt="urbanflow Architecture" src="https://github.com/user-attachments/assets/8d630554-2b9c-48e3-953b-644075990021" />
 
-
-## 🐳 Dockerization
-(No Dockerization found. Consider adding Docker support.)
-
-## 📋 Requirements
-```txt
-# UrbanFlow: AI-Based Intelligent Traffic Monitoring and Adaptive Signal System
-# Requirements File
-# Install with: pip install -r requirements.txt
-
-# Core Computer Vision and Deep Learning
-ultralytics>=8.0.200          # YOLOv8 for vehicle detection
-opencv-python>=4.8.0           # OpenCV for image processing
-supervision>=0.18.0            # Object tracking and annotation utilities
-
-# Data Processing and Analysis
-numpy>=1.24.0                  # Numerical operations
-pandas>=2.0.0                  # Data manipulation for violation logging
-matplotlib>=3.7.0              # Plotting and visualization
-
-# Web Application Framework
-streamlit>=1.28.0              # Web UI for the application
-
-# Additional Utilities
-Pillow>=10.0.0                 # Image processing utilities
-tqdm>=4.65.0                   # Progress bars for processing
-pyyaml>=6.0                    # YAML configuration parsing
-
-# Optional: For faster video processing (if available on system)
-# imageio-ffmpeg>=0.4.9
-
-```
-## 🖥️ Installation & How to Run
-
-[#-installation--how-to-run](#-installation--how-to-run)
-
-Follow these steps to run UrbanFlow locally:
+## Installation and Usage
 
 1. **Clone the repository**
 ```bash
-   git clone https://github.com/shubham333k/UrbanFlow.git
-   cd UrbanFlow
+git clone https://github.com/shubham333k/UrbanFlow.git
+cd UrbanFlow
 ```
 
-2. **(Optional but recommended) Create a virtual environment**
+2. **Create a virtual environment (recommended)**
 ```bash
-   python -m venv venv
-   source venv/bin/activate   # On Windows: venv\Scripts\activate
+python -m venv venv
+source venv/bin/activate   # On Windows: venv\Scripts\activate
 ```
 
 3. **Install dependencies**
 ```bash
-   pip install -r requirements.txt
+pip install -r requirements.txt
 ```
 
-4. **Run the Streamlit app**
+4. **Run the dashboard**
 ```bash
-   streamlit run app.py
+streamlit run app.py
 ```
 
-5. **Open in browser** — Streamlit will auto-launch at `http://localhost:8501`. Upload a traffic video from the sidebar and click **"▶ INITIATE ANALYSIS"** to start processing.
+5. Open `http://localhost:8501`, upload a traffic video from the sidebar and click **INITIATE ANALYSIS**. YOLO weights are downloaded automatically on the first run.
 
-## 🌐 API Endpoints
-| Method | Endpoint | Description |
-|--------|----------|-------------|
-| GET    | /example | Example API endpoint. |
-(Review `app.py`, `api.py`, or backend folders for actual API endpoints.)
+## Screenshots
 
-## 🔗 Deployment
-[Deployment Link](#)
-
-## 📸 Screenshots
 <img width="770" height="603" alt="Urbanflow Dashboard Screenshot2" src="https://github.com/user-attachments/assets/2c0c1af4-9e59-49a6-93a9-a0137e27097c" />
 <img width="1365" height="651" alt="Urbanflow Dashboard Screenshot" src="https://github.com/user-attachments/assets/0aa43cc9-c986-47db-83e8-7f8fb8a98a10" />
 
+## Contributing
 
-## 📚 Documentation
-(No specific documentation files found. Add links to detailed documentation here.)
+Contributions are welcome. Fork the repository, create a feature branch, commit your changes and open a pull request with a clear description.
 
-## 🧪 Unit Tests
-(No explicit unit test files found. Describe testing strategy here.)
+## License
 
-## ⚙️ Continuous Integration (CI)
-(No CI configuration found. Describe CI/CD setup here.)
+This project is licensed under the MIT License. See the [LICENSE](LICENSE) file for details.
 
-## 🤝 Contributing
-We welcome contributions to UrbanFlow! If you have suggestions for improvements, new features, or bug fixes, please feel free to:
+## Contact
 
-1. **Fork** the repository.
-
-1. **Create a new branch** (`git checkout -b feature/YourFeature`).
-
-1. **Make your changes** and ensure they adhere to the project's coding style.
-
-1. **Commit your changes** (`git commit -m 'Add new feature'`).
-
-1. **Push to the branch** (`git push origin feature/YourFeature`).
-
-1. **Open a Pull Request** with a clear description of your changes.
-
-## 📄 License
-This project is licensed under the MIT License - see the [LICENSE](LICENSE) file for details.
-
-## 📞 Contact
-
-For any questions or inquiries, please reach out to the project maintainer:
-
-- **Shubham Kumar** - [GitHub Profile](https://github.com/shubham333k)
-
----
-
-**UrbanFlow: Empowering Smarter Cities with AI.**
+**Shubham Kumar** - [GitHub](https://github.com/shubham333k)

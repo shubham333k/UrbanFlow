@@ -118,6 +118,13 @@ streamlit run app.py
 
 Contributions are welcome. Fork the repository, create a feature branch, commit your changes and open a pull request with a clear description.
 
+## 🚀 Live Demo
+
+👉 [Click here to try UrbanFlow Live](https://urbanflow-nrymomj4g9edgwhexv9jer.streamlit.app/)
+
+Upload any traffic video and see real-time vehicle detection, density analysis, adaptive signal timing, lane violation & rash driving detection.
+
+
 ## License
 
 This project is licensed under the MIT License. See the [LICENSE](LICENSE) file for details.

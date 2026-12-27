@@ -1,3 +1,5 @@
+<div align="center">
+
 # UrbanFlow
 
 ![Python](https://img.shields.io/badge/Python-3.10%2B-blue?style=for-the-badge&logo=python&logoColor=white)
@@ -5,6 +7,32 @@
 ![Streamlit](https://img.shields.io/badge/Streamlit-App-red?style=for-the-badge&logo=streamlit&logoColor=white)
 ![OpenCV](https://img.shields.io/badge/OpenCV-Computer%20Vision-orange?style=for-the-badge&logo=opencv&logoColor=white)
 ![License](https://img.shields.io/github/license/shubham333k/UrbanFlow?style=for-the-badge)
+
+### *CPU-Friendly Traffic Video Analysis System*
+
+<p>
+  <a href="https://urbanflow-nrymomj4g9edgwhexv9jer.streamlit.app/">
+    <img src="https://img.shields.io/badge/🌐_Open_Live_Demo-Streamlit-FF4B4B?style=for-the-badge&logo=streamlit&logoColor=white" alt="Open Live Demo"/>
+  </a>
+</p>
+
+</div>
+
+---
+
+## 🚀 Live Demo
+
+<div align="center">
+
+| Service | Status | Link |
+|---------|--------|------|
+| **Streamlit Dashboard** | ![Live](https://img.shields.io/badge/Live-00C853?style=flat-square) | [Open App](https://urbanflow-nrymomj4g9edgwhexv9jer.streamlit.app/) |
+
+**Upload any traffic video** and see real-time vehicle detection, density analysis, adaptive signal timing, lane violation & rash driving detection.
+
+</div>
+
+---
 
 ## Project Overview
 
